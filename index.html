@@ -981,13 +981,12 @@ footer{text-align:center;color:var(--soft);font-size:15px;padding:0 18px 28px}
   <label for="nm">Nama kamu</label><input id="nm" type="text" autocomplete="name">
   <label for="ct">Catatan (warna atau model)</label><textarea id="ct" rows="2"></textarea></div>
   <button class="btn" type="button" id="n2">Lanjut</button><button class="btn alt" type="button" data-go="1">Kembali</button></div>
- <div class="st" data-s="3"><h2>Kirim pesanan</h2>
-  <div class="card"><p>Kirim pesanan ini ke WhatsApp kami dari ponselmu. Pesan sudah terisi otomatis.</p><div class="sum" id="sum"></div></div>
-  <button class="btn" type="button" id="kirim">Kirim lewat WhatsApp</button><button class="btn alt" type="button" data-go="4">Sudah kirim, lanjut ke pembayaran</button><button class="btn alt" type="button" data-go="2">Kembali</button></div>
- <div class="st" data-s="4"><h2>Bayar dengan QRIS</h2>
-  <div class="qris" id="qris"></div>
-  <button class="btn" type="button" data-go="5">Sudah bayar, lanjut</button><button class="btn alt" type="button" data-go="3">Kembali</button></div>
- <div class="st" data-s="5"><h2>Terima kasih</h2>
+ <div class="st" data-s="3"><h2>Kirim dan bayar</h2>
+  <div class="card"><p>Tekan tombol di bawah. QRIS otomatis terunduh, lalu WhatsApp terbuka dengan pesananmu. Setelah itu buka aplikasi pembayaran, pilih scan, dan ambil QRIS dari galeri.</p><div class="sum" id="sum"></div></div>
+  <button class="btn" type="button" id="kirim">Kirim ke WhatsApp dan bayar</button>
+  <div class="qris" id="qris" style="margin-top:16px"></div>
+  <button class="btn alt" type="button" data-go="4">Sudah bayar, lanjut</button><button class="btn alt" type="button" data-go="2">Kembali</button></div>
+ <div class="st" data-s="4"><h2>Terima kasih</h2>
   <div class="card"><p>Pesananmu kami proses setelah bukti bayar masuk. Kirim bukti bayar ke WhatsApp kami.</p><a class="btn sm" id="bukti" target="_blank" rel="noopener">Kirim bukti bayar</a></div>
   <a class="btn" href="#beranda">Terima kasih dan selamat menikmati produk</a></div>
 </section>
@@ -1013,9 +1012,8 @@ function msg(){var t="Halo Puffy Crafty, saya mau pesan:";
  var c=document.getElementById("ct").value.trim(),n=document.getElementById("nm").value.trim();
  if(c)t+="\nCatatan: "+c;if(n)t+="\nAtas nama: "+n;return t}
 function go(n){document.querySelectorAll(".st").forEach(function(e){e.classList.toggle("on",+e.dataset.s===n)});
- document.getElementById("stp").textContent="Langkah "+n+" dari 5";
- if(n===3)document.getElementById("sum").textContent=msg();
- if(n===4)upd();window.scrollTo(0,0)}
+ document.getElementById("stp").textContent="Langkah "+n+" dari 4";
+ if(n===3){document.getElementById("sum").textContent=msg();upd()}window.scrollTo(0,0)}
 var rows=document.getElementById("rows");
 PR.forEach(function(p,i){var d=document.createElement("div");d.className="row";
  d.innerHTML='<div><b>'+p[0]+'</b><br><span class="price">'+rp(p[1])+'</span></div><div class="step"><button type="button" aria-label="Kurangi '+p[0]+'">-</button><output>0</output><button type="button" aria-label="Tambah '+p[0]+'">+</button></div>';
@@ -1025,6 +1023,7 @@ PR.forEach(function(p,i){var d=document.createElement("div");d.className="row";
 upd();go(1);
 document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){go(+b.dataset.go)}});
 document.getElementById("n2").onclick=function(){if(!total()){upd();return}go(3)};
-document.getElementById("kirim").onclick=function(){window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg()),"_blank")};
+document.getElementById("kirim").onclick=function(){var u="https://wa.me/"+WA+"?text="+encodeURIComponent(msg()),d=document.getElementById("dl");
+ if(d&&d.href)d.click();setTimeout(function(){window.open(u,"_blank")},500)};
 document.getElementById("bukti").href="https://wa.me/"+WA+"?text="+encodeURIComponent("Halo Puffy Crafty, ini bukti bayar pesanan saya.");
 </script></body></html>
