@@ -40,6 +40,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 label{display:block;font-weight:500;margin:12px 0 4px}
 input,select,textarea{width:100%;font:inherit;padding:12px 14px;border-radius:16px;border:3px solid var(--line);background:var(--card);color:var(--ink)}
 ol{padding-left:22px;color:var(--soft);margin:0 0 12px}li{margin-bottom:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:2px dashed var(--line)}.step{display:flex;align-items:center;gap:10px}.step button{width:46px;height:46px;border-radius:50%;border:3px solid var(--pink);background:var(--card);color:var(--pink);font:600 24px Fredoka,sans-serif;cursor:pointer}.step output{min-width:30px;text-align:center;font-weight:600;font-size:20px}.qris .btn{margin-top:14px}.hint{font-size:14px;margin:10px 0 0}
 .doc{overflow-wrap:anywhere}.doc p{color:var(--ink);font-size:16px}.tw{overflow-x:auto;margin-bottom:12px}.doc table{border-collapse:collapse;font-size:14px;min-width:560px}.doc td,.doc th{border:1px solid var(--line);padding:4px 8px;text-align:left;color:var(--ink)}.doc math{font-size:15px}.doc h3{margin-top:0}
 footer{text-align:center;color:var(--soft);font-size:15px;padding:0 18px 28px}
 @media (min-width:640px){.wrap.three{grid-template-columns:repeat(3,1fr)}.btns{grid-template-columns:1fr 1fr}}
@@ -969,17 +970,14 @@ footer{text-align:center;color:var(--soft);font-size:15px;padding:0 18px 28px}
 <section class="view" id="v-pembelian">
  <a class="back" href="#beranda">‹ Beranda</a><h2>Pembelian</h2>
  <div class="card"><h3>Pesan lewat WhatsApp</h3>
-  <label for="pr">Produk</label>
-  <select id="pr"><option value="Ganci random">Ganci random, Rp5.000</option><option value="Ganci hewan">Ganci hewan, Rp5.000</option><option value="Pot bunga mini">Pot bunga mini, Rp8.000</option><option value="Kaca hias mini">Kaca hias mini, Rp6.000</option></select>
-  <label for="jm">Jumlah</label><input id="jm" type="number" min="1" value="1" inputmode="numeric">
-  <p id="tot" style="margin:12px 0 0;font-weight:600;color:var(--pink)"></p><label for="nm">Nama kamu</label><input id="nm" type="text" autocomplete="name">
+  <p style="margin:0 0 4px">Pilih produk dan jumlahnya. Kamu bisa memilih lebih dari satu jenis.</p><div id="rows"></div><p id="tot" style="margin:12px 0 0;font-weight:600;color:var(--pink)"></p><label for="nm">Nama kamu</label><input id="nm" type="text" autocomplete="name">
   <label for="ct">Catatan (warna atau model)</label><textarea id="ct" rows="2"></textarea>
   <p style="margin-top:12px">Kamu akan masuk ke WhatsApp dengan pesan yang sudah terisi.</p>
-  <button class="btn" id="kirim" type="button">Kirim pesanan</button></div>
+  <button class="btn" id="kirim" type="button">Kirim pesanan</button><button class="btn alt" id="keqris" type="button" style="margin-top:12px">Lanjut ke pembayaran QRIS</button></div>
  <h2 style="margin-top:24px">Pembayaran</h2>
  <div class="qris" id="qris"></div>
  <div class="card" style="margin-top:16px"><h3>Cara bayar</h3>
-  <ol><li>Kirim pesanan lewat WhatsApp.</li><li>Scan QRIS di atas dengan GoPay, OVO, DANA, ShopeePay, atau aplikasi bank.</li><li>Masukkan nominal sesuai total pesanan.</li><li>Kirim bukti bayar ke WhatsApp kami.</li></ol>
+  <ol><li>Pilih produk dan kirim pesanan lewat WhatsApp.</li><li>Tekan Unduh QRIS. Gambar tersimpan di ponselmu.</li><li>Buka GoPay, OVO, DANA, ShopeePay, atau aplikasi bank. Pilih scan, lalu ambil gambar dari galeri.</li><li>Masukkan nominal sesuai total pesanan.</li><li>Kirim bukti bayar ke WhatsApp kami.</li></ol>
   <p>Bayar tunai juga bisa di bazar atau di toko kami, teras ruko Jl. Kebon Nanas Selatan 8, No 32, Jakarta Timur.</p></div>
 </section>
 
@@ -992,13 +990,25 @@ function show(){var h=(location.hash||"").slice(1);if(ids.indexOf(h)<0)h="berand
  ids.forEach(function(i){document.getElementById("v-"+i).classList.toggle("on",i===h)});window.scrollTo(0,0)}
 addEventListener("hashchange",show);show();
 var q=document.getElementById("qris");
-q.innerHTML=QRIS?'<img src="'+QRIS+'" alt="Kode QRIS Puffy Crafty Handmade"><p style="margin:10px 0 0">Scan untuk membayar.</p>':'<p style="margin:0">QRIS segera hadir. Sementara itu, bayar tunai atau tanya metode lain lewat WhatsApp.</p>';
-var PR={"Ganci random":5000,"Ganci hewan":5000,"Pot bunga mini":8000,"Kaca hias mini":6000};
-function total(){var j=Math.max(1,parseInt(document.getElementById("jm").value)||1);return j*PR[document.getElementById("pr").value]}
-function upd(){document.getElementById("tot").textContent="Total: Rp"+total().toLocaleString("id-ID")}
-["pr","jm"].forEach(function(i){document.getElementById(i).addEventListener("input",upd)});upd();
+q.innerHTML=QRIS?'<img id="qimg" alt="Kode QRIS Puffy Crafty Handmade"><p id="tot2" style="margin:12px 0 0;font-weight:600;color:var(--pink)"></p><a class="btn" id="dl" download="QRIS-PuffyCrafty.jpg">Unduh QRIS</a><p class="hint">Kalau tombol tidak berfungsi, tahan gambar QRIS lalu pilih Simpan gambar.</p>':'<p style="margin:0">QRIS segera hadir. Sementara itu, bayar tunai atau tanya metode lain lewat WhatsApp.</p>';
+if(QRIS){document.getElementById("qimg").src=QRIS;document.getElementById("dl").href=QRIS}
+var PR=[["Ganci random",5000],["Ganci hewan",5000],["Pot bunga mini",8000],["Kaca hias mini",6000]],Q=PR.map(function(){return 0});
+function rp(n){return "Rp"+n.toLocaleString("id-ID")}
+function total(){return PR.reduce(function(s,p,i){return s+p[1]*Q[i]},0)}
+function upd(){var t=total(),e=document.getElementById("tot2");document.getElementById("tot").textContent=t?"Total: "+rp(t):"Pilih minimal satu produk.";if(e)e.textContent=t?"Bayar sesuai total: "+rp(t):""}
+var rows=document.getElementById("rows");
+PR.forEach(function(p,i){var d=document.createElement("div");d.className="row";
+ d.innerHTML='<div><b>'+p[0]+'</b><br><span class="price">'+rp(p[1])+'</span></div><div class="step"><button type="button" aria-label="Kurangi '+p[0]+'">-</button><output>0</output><button type="button" aria-label="Tambah '+p[0]+'">+</button></div>';
+ var b=d.querySelectorAll("button"),o=d.querySelector("output");
+ b[0].onclick=function(){Q[i]=Math.max(0,Q[i]-1);o.textContent=Q[i];upd()};
+ b[1].onclick=function(){Q[i]=Math.min(99,Q[i]+1);o.textContent=Q[i];upd()};rows.appendChild(d)});
+upd();
+document.getElementById("keqris").onclick=function(){document.getElementById("qris").scrollIntoView({block:"start"})};
 document.getElementById("kirim").onclick=function(){
- var t="Halo Puffy Crafty, saya mau pesan:\n"+document.getElementById("jm").value+" x "+document.getElementById("pr").value+"\nTotal: Rp"+total().toLocaleString("id-ID");
+ if(!total()){upd();return}
+ var t="Halo Puffy Crafty, saya mau pesan:";
+ PR.forEach(function(p,i){if(Q[i])t+="\n"+Q[i]+" x "+p[0]+" ("+rp(p[1]*Q[i])+")"});
+ t+="\nTotal: "+rp(total());
  var c=document.getElementById("ct").value.trim(),n=document.getElementById("nm").value.trim();
  if(c)t+="\nCatatan: "+c;if(n)t+="\nAtas nama: "+n;
  window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(t),"_blank")};
